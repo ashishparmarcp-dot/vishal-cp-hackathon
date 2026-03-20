@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CallTranscript {
+  id           String   @id @default(cuid())
+  fileName     String
+  rawText      String
+  uploadedAt   DateTime @default(now())
+  agentName    String?
+  customerName String?
+  callDuration Int?
+  callDate     DateTime?
+  analysis     CallAnalysis?
+}
+
+model CallAnalysis {
+  id                  String         @id @default(cuid())
+  transcriptId      String         @unique
+  transcript          CallTranscript @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  overallScore        Float
+  questionsDetected   Json
+  questionsAsked      Json
+  questionsMissed     Json
+  sentimentScore      Float
+  sentimentLabel      String?
+  customerEngagement  String?
+  keyTopics           Json?
+  coachingTips        Json
+  callSummary         String?
+  analyzedAt          DateTime       @default(now())
+}
+
+model SalesQuestion {
+  id         String  @id @default(cuid())
+  questionId String  @unique
+  text       String
+  category   String
+  isActive   Boolean @default(true)
+}
